@@ -40,6 +40,23 @@ All three tasks (read Hacker News, search Wikipedia, submit a dummy form on http
 
 A Hacker News screenshot cost about 1,600 tokens (28 stories visible), less than the element list at roughly 5,000. One script returning the top 5 titles gave back 183 characters.
 
+## Test 3: startup program application forms
+
+Fake data, built-in browser of the Claude desktop app, **nothing submitted**.
+
+| Form | What happened |
+|---|---|
+| [MongoDB for Startups](https://www.mongodb.com/solutions/startups) | Text fields filled with the form tool and registered. Custom dropdown needed clicks: one misaimed click chose the wrong funding stage, and a screenshot caught it. Creating the account password, accepting terms and reCAPTCHA were left to a human. |
+| [Databricks and Neon](https://neon.com/startups) | The form sits inside an embedded frame. Scripts and element search saw no fields. Only screenshot, click and type worked. |
+| [ElevenLabs Grants](https://elevenlabs.io/grants-application) | Terms checkbox in front of the form. Accepting terms is a human decision, so the test stopped there. |
+
+What this adds to the rule:
+
+- Use the browser's form tool for text fields, not JavaScript.
+- Check every dropdown after choosing it.
+- Expect embedded forms where only screenshots work.
+- Keep passwords, CAPTCHAs, terms and the Submit button for a human.
+
 ## Limits
 
 - One run each, on simple public pages.
@@ -59,3 +76,11 @@ A Hacker News screenshot cost about 1,600 tokens (28 stories visible), less than
 | The site offers tools itself | [WebMCP](https://developer.chrome.com/docs/ai/webmcp) | Trial stage |
 
 LangChain [compared browser toolsets](https://www.langchain.com/blog/how-we-optimized-browser-use-for-deep-agents) on 100 tasks: Stagehand passed 90% at a total cost of $1.98, Playwright MCP 78% at $26.71. Stagehand's maker, Browserbase, was involved, so weigh that accordingly.
+
+## Contributing
+
+Ran the same tasks and got different numbers? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+© 2026 sbaig2020. The text is licensed under [CC BY 4.0](LICENSE): share and adapt it with credit. The rule in the code block is free to copy without credit ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Product names belong to their owners.
