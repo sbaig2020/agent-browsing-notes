@@ -6,7 +6,7 @@ Do AI agents need their own browser to work faster and use fewer tokens? Researc
 
 ## The rule
 
-**Update:** in test 10, agents did just as well when told to ignore this rule. The method saves tokens; I have no evidence that the written rule does.
+**Does it help?** On a simple reading task, no: agents used a script anyway (test 10). On a longer task with clicking, agents with the rule added about 63% fewer tokens than agents told to ignore it (test 11). Small samples, one model.
 
 Add this to `~/.claude/CLAUDE.md` (or your agent's instruction file):
 
@@ -166,14 +166,36 @@ Not on this task. Six fresh agents got the task from test 8 at the same time. Th
 
 The small gap is not a cost of the rule. Two agents in the rule group needed an extra step to open their own tab.
 
-So this model already picks a script when the task is to read data. The rule may still help with other models, or with tasks that tempt an agent to look and click. Neither was tested. This is also a weak form of "no rule": those three agents could still see the text and were asked to disregard it.
+So this model already picks a script when the task is to read data. The rule may still help with other models, which was not tested, or with tasks that tempt an agent to look and click, which is test 11. This is also a weak form of "no rule": those three agents could still see the text and were asked to disregard it.
 
 **Fewer connectors, smaller start.** Seven connectors (696 of 1,444 connector tools) were switched off between tests 8 and 10. The context after the first tool call fell from about 121,700 tokens to about 90,600, roughly 31,000 less (26%). That is far more than the 17,000 or so tokens that a script saved over screenshots in test 8. Other parts of the setup were not held fixed, so the connectors may not explain all of it.
 
+## Test 11: a harder task with clicking
+
+Task, on the practice shop [practicesoftwaretesting.com](https://practicesoftwaretesting.com): filter three categories, find the cheapest or most expensive product in stock, add them to the cart, then change one quantity and remove one item in the cart. Nothing was bought. Eight fresh agents ran at the same time. I did the task once first: the correct total was $47.65.
+
+| Average | With the rule (3 agents) | Told to ignore it (3) | Screenshots and clicks only (2) |
+|---|---|---|---|
+| Correct | 3 of 3 | 3 of 3 | 2 of 2 |
+| Added by the task | about 8,900 tokens | about 24,400 | about 35,800 |
+| Total tokens | 101,591 | 117,111 | 127,079 |
+| Tokens read across all turns | 696,000 | 1,142,000 | 1,715,000 |
+| Screenshots | 0 | 4 to 11 | 18 to 22 |
+| Time | 76 to 97 s | 92 to 198 s | 149 to 150 s |
+
+"Added by the task" is the growth in context after the first tool call.
+
+- **The rule helped here.** Every agent with it used less than every agent without it. They did the whole task with scripts, including the clicks.
+- **Without it, agents mixed methods:** real clicks, screenshots to check, and long page listings. The answers were still right.
+- **Clicking does not need a real mouse** on a shop like this. The exceptions in test 9 still apply.
+- **Stop a script at the click that opens a new page.** In my own first try, the page changed while the script was running and its result was lost. Click last, then start a new script on the new page.
+
+One caution: telling an agent to disregard the rule may push it away from scripts, more than having no rule would. So the true gain could be smaller.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 9 once; test 10 used three agents per group. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10, which were measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 and 11 used two or three agents per group. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and tests 8, 10 and 11, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
