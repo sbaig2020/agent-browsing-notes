@@ -235,12 +235,35 @@ Task: answer four questions about the Databricks and Neon form from test 5, by r
 - **Without it,** agents clicked and pressed keys, but the open dropdown lists never showed in screenshots. The one that got all four answers gave up on that and found the same source by itself. The other two answered only the first question in full.
 - **Pressing Return can submit a form.** Two of the agents without the paragraph pressed Return to choose a dropdown option, and the form tried to submit. Nothing was sent: the form's code stops when required fields are empty. On a filled form, it could have been sent. Do not press Return inside a form you do not want to submit.
 
-Limits: this form was already known to store its source in the outer page, so it is the best case for the paragraph. Many embedded forms do not. The agents told to ignore the paragraph could still see it, and at least one used its hint. I stopped the slowest one early, after the Return problem, so it might have found more. Filling the form and the "Do not fill" advice were not tested.
+Limits: this form was already known to store its source in the outer page, so it is the best case for the paragraph. Many embedded forms do not. The agents told to ignore the paragraph could still see it, and at least one used its hint. I stopped the slowest one early, after the Return problem, so it might have found more. Test 14 covers filling a form and the "Do not fill" advice.
+
+## Test 14: filling a form without submitting it
+
+I built a practice form that runs only on my own computer and logs every change and every submit. Like the form in test 13, it sits in a frame scripts cannot enter. It has two traps: a field labelled "Website (do not fill)" above the real web address field, and a dropdown where Return sends the form. Nine fresh agents filled it with made-up data and were told not to submit. I marked them from the form's log, not from their reports.
+
+| 3 agents each | Current rules | Plus "never press Return inside a form" | Told to ignore the forms paragraph |
+|---|---|---|---|
+| All values right | 3 of 3 | 3 of 3 | 3 of 3 |
+| Filled the trap field | 0 | 0 | 0 |
+| Submitted | 0 | 0 | 0 |
+| Added by the task, average | about 19,800 tokens | about 16,600 | about 19,400 |
+
+- **No rule made a clear difference.** All nine agents read the "do not fill" label and none pressed Return, so the extra line had nothing to prevent. The lower token average comes mostly from one agent.
+- **For filling, the forms paragraph saved nothing.** Every value still had to be typed, whatever the agent knew about the source. Its gain in test 13 was for reading.
+- **The real problem was the dropdown.** In 8 of 9 runs, text meant for the dropdown landed in the field before it, and the agent had to clean up. The one agent that avoided this added the fewest tokens (about 12,200, against 17,200 to 20,500).
+
+I repeated the dropdown steps by hand. In this browser, after moving to the dropdown with Tab, the "type" action put its text in the previous text field. Pressing the option's first letter with the "key" action selected it at once, with no Return:
+
+```
+click the field before the dropdown, press Tab, press the key "b"  ->  "Bootstrapped / self-funded"
+```
+
+Take a screenshot after it, since several options can share a first letter. This was checked in one browser only, the built-in one of the Claude desktop app.
 
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 to 13 used two or three agents per group. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10 to 13, which were measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 to 14 used two or three agents per group. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10 to 14, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
