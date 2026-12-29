@@ -16,6 +16,12 @@ Add this to `~/.claude/CLAUDE.md` (or your agent's instruction file):
 If you need data from a page or several pages, use one JavaScript call that returns only the answer. Use find for single elements. Use screenshots only to check visual layout or when scripts fail. Batch actions.
 ```
 
+For work with forms, add this second paragraph (test 13):
+
+```
+To see a page's controls, run one script that returns a short line per visible control (tag, label, value; never password values) and each iframe's address. If a form is in a frame scripts cannot enter, check the outer page for its source (for example a `data-code` attribute) to read the fields; fill only fields meant for people, not ones labelled "Do not fill".
+```
+
 ## Test 1: script against clicking
 
 Task: find the 3 cheapest Mystery books on the practice shop [books.toscrape.com](https://books.toscrape.com) (32 books, 2 pages), using Claude in Chrome.
@@ -213,10 +219,28 @@ setTimeout(() => link.click(), 300); result
 
 The extra lines were given in the prompt, not in the instruction file, and the third group ran a few minutes after the others.
 
+## Test 13: the paragraph about forms
+
+Task: answer four questions about the Databricks and Neon form from test 5, by reading only: the product choices, the options of two dropdowns, and the extra fields for one option. Six fresh agents ran at the same time. All had the main rule. Three also had the paragraph about controls and embedded forms, and three were told to disregard it.
+
+| | With the paragraph (3 agents) | Told to ignore it (3) |
+|---|---|---|
+| All four answers right | 3 of 3 | 1 of 3 |
+| Added by the task, average | about 5,300 tokens | about 34,200 |
+| Total tokens, average | 96,818 | 126,004 |
+| Screenshots | 0 | 8 to 20 |
+| Time | 19 to 20 s | 75 to 179 s |
+
+- **With it,** each agent read the form's source with one script.
+- **Without it,** agents clicked and pressed keys, but the open dropdown lists never showed in screenshots. The one that got all four answers gave up on that and found the same source by itself. The other two answered only the first question in full.
+- **Pressing Return can submit a form.** Two of the agents without the paragraph pressed Return to choose a dropdown option, and the form tried to submit. Nothing was sent: the form's code stops when required fields are empty. On a filled form, it could have been sent. Do not press Return inside a form you do not want to submit.
+
+Limits: this form was already known to store its source in the outer page, so it is the best case for the paragraph. Many embedded forms do not. The agents told to ignore the paragraph could still see it, and at least one used its hint. I stopped the slowest one early, after the Return problem, so it might have found more. Filling the form and the "Do not fill" advice were not tested.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 to 12 used two or three agents per group. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10 to 12, which were measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 to 13 used two or three agents per group. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10 to 13, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
@@ -239,4 +263,4 @@ Ran the same tasks and got different numbers? See [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-© 2026 sbaig2020. The text is licensed under [CC BY 4.0](LICENSE): share and adapt it with credit. The rule in the code block and `snapshot.js` are free to copy without credit ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Product names belong to their owners.
+© 2026 sbaig2020. The text is licensed under [CC BY 4.0](LICENSE): share and adapt it with credit. The rules in the code blocks and `snapshot.js` are free to copy without credit ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Product names belong to their owners.
