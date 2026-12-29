@@ -26,6 +26,18 @@ Task: find the 3 cheapest Mystery books on the practice shop [books.toscrape.com
 
 Both gave the same answer.
 
+### Repeat in a second browser
+
+Same task, in the built-in browser of the Claude desktop app.
+
+| | Screenshots and clicks | One script |
+|---|---|---|
+| Time | 17 s | 5 s |
+| Browser actions | 17 (9 screenshots, 2 clicks, 6 scrolls) | 1 |
+| Tokens (estimate) | 13,000 (screenshots only) | under 500 |
+
+Both gave the same answer again. This repeat favours clicking: the agent already knew the page layout, batched several actions per call, and the clicking timer started one call later than the script timer. So compare the two runs for direction, not for an exact ratio.
+
 ## Test 2: three browsers, three tasks
 
 All three tasks (read Hacker News, search Wikipedia, submit a dummy form on httpbin.org) passed in all three browsers. Characters returned, approximate:
@@ -59,7 +71,7 @@ What this adds to the rule:
 
 ## Limits
 
-- One run each, on simple public pages.
+- Test 1 was run twice, once per browser; tests 2 and 3 once. All on simple public pages.
 - Sizes and token counts are estimates, except agent-browser output, which was measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
