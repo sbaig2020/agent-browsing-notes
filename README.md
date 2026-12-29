@@ -114,10 +114,47 @@ From official documentation, not tested here:
 - **Scheduling social posts:** [Buffer's MCP server](https://developers.buffer.com/guides/integrations/mcp.html) lets an assistant schedule posts to LinkedIn, X, Instagram and others with one call each.
 - **Releasing an Android app:** the [Google Play Developer API](https://developers.google.com/android-publisher/tracks) can release to production, and [fastlane](https://docs.fastlane.tools/actions/supply/) wraps it in one command. The first upload and the legal consents still have to be done in Play Console.
 
+## Test 8: measured tokens with fresh agents
+
+Tests 1 to 7 mostly used token estimates. Here, three fresh agents ran at the same time and their token use was read from the logs. Task: the 3 cheapest of 26 Historical Fiction books on books.toscrape.com (2 pages). Correct answer computed separately.
+
+| | Did almost nothing | Free choice (it picked one script) | Screenshots and clicks only |
+|---|---|---|---|
+| Correct | n/a | yes | yes |
+| Time | 5 s | 14 s | 52 s |
+| Model turns | 2 | 4 | 7 |
+| Tokens at the end | 121,601 | 122,780 | 139,553 |
+| Added by the task | 0 | about 1,200 | about 18,000 |
+| Tokens read across all turns | 227,000 | 473,000 | 893,000 |
+
+Two lessons:
+
+- The script added about 15 times fewer tokens than the screenshots.
+- The fixed load was far bigger than either. This setup had many connectors and skills switched on, and instructions and tool lists filled about 121,600 tokens before any work. They are read again on every model turn, mostly from cache, which is cheaper but not free. So fewer turns matter, and so does switching off tools you do not use.
+
+The free-choice agent may have picked a script because of the rule above, which was installed. There was no run without the rule, so this does not prove the rule works.
+
+## Test 9: where scripts break
+
+Practice pages on [the-internet](https://the-internet.herokuapp.com) and [TodoMVC React](https://todomvc.com/examples/react/dist/), all checked with two batched calls and no screenshots.
+
+| Element | Script alone | Note |
+|---|---|---|
+| Standard dropdown | works | Send a `change` event after setting the value |
+| Content that appears late | works | Wait for the element, not a fixed time (it took 5 s) |
+| Shadow DOM text | works | The page text was readable from outside |
+| Frames from the same site | works | Read through `window.frames`, nested ones too |
+| React text field | works here | A plain value plus an `input` event was enough; other React forms may refuse it |
+| Pressing a key | half works | The page reacted, but no letter appeared in the field. Real typing did both |
+| Hover menus | fails to open | The hidden text could still be read without hovering |
+| Frames from another site | fails | See tests 3 and 5 |
+
+So read with scripts, and use real typing or a real mouse only for keys, hovers and frames from other sites.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 7 once. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output, which was measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and test 8, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
