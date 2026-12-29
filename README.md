@@ -92,9 +92,31 @@ new DOMParser().parseFromString(html, 'text/html').querySelectorAll('input,selec
 
 This only reads the form. Filling it still needs clicking and typing. One field was labelled "Do not fill", a common trap for bots, so an agent should read labels before filling everything.
 
+## Test 6: an endless scrolling page
+
+Task: read all 100 quotes on the practice page [quotes.toscrape.com/scroll](https://quotes.toscrape.com/scroll), which loads more as you scroll.
+
+| | Scrolling | Reading the page's own data |
+|---|---|---|
+| Time | 11 s (scripted, no screenshots) | 3 s |
+| Work | 22 screens of content | 10 small requests inside one script |
+
+Looking at all 22 screens would cost roughly 32,000 tokens at about 1,470 per screenshot. That is an estimate; the screenshot version was not run. The script returned only the answer.
+
+## Test 7: filling a long form in one call
+
+A real application on Google Forms, not submitted. One batch filled 8 text fields: a script put the cursor in each field, the browser typed the text, and a last script read every value back. All 8 were correct, with no screenshots. Real typing matters because some forms ignore values set by a script.
+
+## Skip the browser when there is a direct route
+
+From official documentation, not tested here:
+
+- **Scheduling social posts:** [Buffer's MCP server](https://developers.buffer.com/guides/integrations/mcp.html) lets an assistant schedule posts to LinkedIn, X, Instagram and others with one call each.
+- **Releasing an Android app:** the [Google Play Developer API](https://developers.google.com/android-publisher/tracks) can release to production, and [fastlane](https://docs.fastlane.tools/actions/supply/) wraps it in one command. The first upload and the legal consents still have to be done in Play Console.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 5 once. All on simple public pages.
+- Test 1 was run twice, once per browser; tests 2 to 7 once. All on simple public pages.
 - Sizes and token counts are estimates, except agent-browser output, which was measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
