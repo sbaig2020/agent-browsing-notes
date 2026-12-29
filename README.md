@@ -188,14 +188,35 @@ Task, on the practice shop [practicesoftwaretesting.com](https://practicesoftwar
 - **The rule helped here.** Every agent with it used less than every agent without it. They did the whole task with scripts, including the clicks.
 - **Without it, agents mixed methods:** real clicks, screenshots to check, and long page listings. The answers were still right.
 - **Clicking does not need a real mouse** on a shop like this. The exceptions in test 9 still apply.
-- **Stop a script at the click that opens a new page.** In my own first try, the page changed while the script was running and its result was lost. Click last, then start a new script on the new page.
+- **Stop a script at the click that opens a new page.** In my own first try, the page changed while the script was running and its result was lost. Test 12 checks whether a rule about this helps.
 
 One caution: telling an agent to disregard the rule may push it away from scripts, more than having no rule would. So the true gain could be smaller.
 
+## Test 12: more rules did not help
+
+After test 11, I added a line to my own instruction file about clicks that open a new page. Then I tested it. Same shop task, but agents had to move between pages by clicking. All nine agents had the main rule and all nine got the right total.
+
+| Average of 3 | No extra line | "Make that click the last step, then run a new script" | "Do many steps in one script; delay the click that loads a page" |
+|---|---|---|---|
+| Added by the task | about 9,600 tokens | about 13,000 | about 12,500 |
+| Scripts run | 9 | 12 | 7 |
+| Results lost to a page change (all 3 agents) | 3 | 3 | 3 |
+| Time | 96 to 98 s | 100 to 105 s | 90 to 95 s |
+
+Neither line saved tokens or prevented lost results. Agents without a line lost one result each, then worked out the fix themselves. So I do not recommend adding either line.
+
+The fix they found is still useful to know. Only a full page load cuts a script off: on this shop, the Home and Cart links did, but opening a product did not. Delaying the click lets the script return its result first:
+
+```js
+setTimeout(() => link.click(), 300); result
+```
+
+The extra lines were given in the prompt, not in the instruction file, and the third group ran a few minutes after the others.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 and 11 used two or three agents per group. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output and tests 8, 10 and 11, which were measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once; tests 10 to 12 used two or three agents per group. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10 to 12, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
