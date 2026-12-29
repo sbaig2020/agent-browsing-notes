@@ -6,6 +6,8 @@ Do AI agents need their own browser to work faster and use fewer tokens? Researc
 
 ## The rule
 
+**Update:** in test 10, agents did just as well when told to ignore this rule. The method saves tokens; I have no evidence that the written rule does.
+
 Add this to `~/.claude/CLAUDE.md` (or your agent's instruction file):
 
 ```
@@ -132,7 +134,7 @@ Two lessons:
 - The script added about 15 times fewer tokens than the screenshots.
 - The fixed load was far bigger than either. This setup had many connectors and skills switched on, and instructions and tool lists filled about 121,600 tokens before any work. They are read again on every model turn, mostly from cache, which is cheaper but not free. So fewer turns matter, and so does switching off tools you do not use.
 
-The free-choice agent may have picked a script because of the rule above, which was installed. There was no run without the rule, so this does not prove the rule works.
+The free-choice agent may have picked a script because of the rule above, which was installed. Test 10 checks this.
 
 ## Test 9: where scripts break
 
@@ -151,10 +153,27 @@ Practice pages on [the-internet](https://the-internet.herokuapp.com) and [TodoMV
 
 So read with scripts, and use real typing or a real mouse only for keys, hovers and frames from other sites.
 
+## Test 10: does the rule itself help?
+
+Not on this task. Six fresh agents got the task from test 8 at the same time. Three had the rule, and three were told to disregard it. All six answered correctly, and all six chose one script with no screenshots.
+
+| Average of 3 | With the rule | Told to ignore it |
+|---|---|---|
+| Correct | 3 of 3 | 3 of 3 |
+| Used one script | 3 of 3 | 3 of 3 |
+| Total tokens | 92,448 | 91,883 |
+| Time | 18 s | 15 s |
+
+The small gap is not a cost of the rule. Two agents in the rule group needed an extra step to open their own tab.
+
+So this model already picks a script when the task is to read data. The rule may still help with other models, or with tasks that tempt an agent to look and click. Neither was tested. This is also a weak form of "no rule": those three agents could still see the text and were asked to disregard it.
+
+**Fewer connectors, smaller start.** Seven connectors (696 of 1,444 connector tools) were switched off between tests 8 and 10. The context after the first tool call fell from about 121,700 tokens to about 90,600, roughly 31,000 less (26%). That is far more than the 17,000 or so tokens that a script saved over screenshots in test 8. Other parts of the setup were not held fixed, so the connectors may not explain all of it.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 to 9 once. All on simple public pages.
-- Sizes and token counts are estimates, except agent-browser output and test 8, which were measured.
+- Test 1 was run twice, once per browser; tests 2 to 9 once; test 10 used three agents per group. All on simple public pages.
+- Sizes and token counts are estimates, except agent-browser output and tests 8 and 10, which were measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
 
