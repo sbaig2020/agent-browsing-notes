@@ -69,9 +69,32 @@ What this adds to the rule:
 - Expect embedded forms where only screenshots work.
 - Keep passwords, CAPTCHAs, terms and the Submit button for a human.
 
+## Test 4: a small page summary script
+
+[snapshot.js](snapshot.js) returns one short line per visible control. Characters returned, against the built-in browser's element list from test 2:
+
+| Page | snapshot.js | Element list |
+|---|---|---|
+| Hacker News | 4,400 (all controls) | 11,000 (21 stories) |
+| Wikipedia start page | 3,400 | 2,000 |
+| httpbin order form | about 270 | 800 |
+
+It is not always smaller. It was worse on the Wikipedia start page, and it leaves out link addresses. The Wikipedia and httpbin element-list figures come from an earlier run.
+
+## Test 5: reading an embedded form
+
+The Databricks and Neon form from test 3 is in a frame that scripts cannot enter. Its full source was also stored in the outer page, a Google Sites page, in a `data-code` attribute. One script read all 32 fields from it in about 1,200 characters, with no screenshots:
+
+```js
+const html = [...document.querySelectorAll('[data-code]')].map(e => e.dataset.code).join('');
+new DOMParser().parseFromString(html, 'text/html').querySelectorAll('input,select,textarea');
+```
+
+This only reads the form. Filling it still needs clicking and typing. One field was labelled "Do not fill", a common trap for bots, so an agent should read labels before filling everything.
+
 ## Limits
 
-- Test 1 was run twice, once per browser; tests 2 and 3 once. All on simple public pages.
+- Test 1 was run twice, once per browser; tests 2 to 5 once. All on simple public pages.
 - Sizes and token counts are estimates, except agent-browser output, which was measured.
 - Sites that need clicks to load data will gain less from scripts.
 - The other tools listed below were not installed or tested.
@@ -95,4 +118,4 @@ Ran the same tasks and got different numbers? See [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-© 2026 sbaig2020. The text is licensed under [CC BY 4.0](LICENSE): share and adapt it with credit. The rule in the code block is free to copy without credit ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Product names belong to their owners.
+© 2026 sbaig2020. The text is licensed under [CC BY 4.0](LICENSE): share and adapt it with credit. The rule in the code block and `snapshot.js` are free to copy without credit ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Product names belong to their owners.
